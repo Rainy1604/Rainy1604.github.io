@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际跃迁：量子引擎</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a40 50%, #0a0a23 100%);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #game-title {
+            color: #00ffff;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+            margin-bottom: 20px;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 60px #00ffff, 0 0 80px #00ffff; }
+        }
+        
+        #game-description {
+            color: #ffffff;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        #difficulty-selector {
+            margin-bottom: 30px;
+        }
+        
+        #difficulty-selector button {
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        #difficulty-selector button:hover {
+            background: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 20px #00ffff;
+            transform: scale(1.05);
+        }
+        
+        #difficulty-selector button.active {
+            background: rgba(0, 255, 255, 0.6);
+            box-shadow: 0 0 30px #00ffff;
+        }
+        
+        #start-button {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            color: #0a0a23;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+        
+        #start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.8);
+        }
+        
+        #canvas {
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            background: linear-gradient(180deg, #0a0a23 0%, #1a1a40 100%);
+        }
+        
+        #game-stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        #game-instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ffff;
+            font-size: 16px;
+            text-align: center;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        #game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid #ff0000;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        #game-over h2 {
+            color: #ff0000;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff0000;
+        }
+        
+        #game-over p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+        
+        #restart-button {
+            background: linear-gradient(45deg, #ff0000, #ff6600);
+            border: none;
+            color: #ffffff;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+        
+        #restart-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1 id="game-title">星际跃迁：量子引擎</h1>
+        <p id="game-description">穿越时空障碍，捕获外星能量，挑战量子极限！</p>
+        
+        <div id="difficulty-selector">
+            <button class="active" data-difficulty="easy">初级跃迁</button>
+            <button data-difficulty="medium">中级跃迁</button>
+            <button data-difficulty="hard">量子风暴</button>
+        </div>
+        
+        <button id="start-button">启动量子引擎</button>
+        
+        <canvas id="canvas" width="800" height="600"></canvas>
+        
+        <div id="game-stats">
+            <div>分数: <span id="score">0</span></div>
+            <div>生命: <span id="lives">3</span></div>
+            <div>捕获: <span id="aliens-captured">0</span></div>
+        </div>
+        
+        <div id="game-instructions">
+            量子推进: ↑ | 能量减速: ↓ | 左侧跃迁: ← | 右侧跃迁: →
+        </div>
+        
+        <!-- 背景音乐 -->
+        <audio id="backgroundMusic" loop>
+            <source src="https://assets.codepen.io/2104200/futuristic-space.mp3" type="audio/mpeg">
+         </audio>
+        <!-- 太空背景音效 -->
+        <audio id="spaceAmbience">
+            <source src="https://assets.codepen.io/2104200/space-ambience.mp3" type="audio/mpeg">
+         </audio>
+        <!-- 发射音效 -->
+        <audio id="launchSound">
+            <source src="https://assets.codepen.io/2104200/rocket-launch.mp3" type="audio/mpeg">
+         </audio>
+        <!-- 倒计时音效 -->
+        <audio id="countdown3">
+            <source src="https://assets.codepen.io/2104200/countdown-3.mp3" type="audio/mpeg">
+         </audio>
+        <audio id="countdown2">
+            <source src="https://assets.codepen.io/2104200/countdown-2.mp3" type="audio/mpeg">
+         </audio>
+        <audio id="countdown1">
+            <source src="https://assets.codepen.io/2104200/countdown-1.mp3" type="audio/mpeg">
+         </audio>
+        <audio id="countdownGo">
+            <source src="https://assets.codepen.io/2104200/countdown-go.mp3" type="audio/mpeg">
+         </audio>
+    </div>
+    
+    <script>
+        // 获取画布和上下文
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 游戏变量
+        let score = 0;
+        let lives = 3;
+        let alienScore = 0;
+        let aliensCaptured = 0;
+        let gameSpeed = 5;
+        let isGameStarted = false;
+        let isGameOver = false;
+        let isCountingDown = false;
+        let selectedDifficulty = 'easy';
+        
+        // 飞船对象
+        const car = {
+            x: canvas.width / 2 - 25,
+            y: canvas.height - 100,
+            width: 50,
+            height: 80,
+            speed: 8
+        };
+        
+        // 障碍物数组
+        const obstacles = [];
+        
+        // 外星人数组
+        const aliens = [];
+        
+        // 粒子数组
+        const particles = [];
+        
+        // 按键状态
+        const keys = {};
+        
+        // 语音播报函数
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // 事件监听器
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        // 难度选择
+        document.querySelectorAll('#difficulty-selector button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('#difficulty-selector button').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                selectedDifficulty = button.dataset.difficulty;
+            });
+        });
+        
+        // 开始游戏
+        document.getElementById('start-button').addEventListener('click', startGame);
+        
+        // 开始游戏函数
+        function startGame() {
+            document.getElementById('game-title').style.display = 'none';
+            document.getElementById('game-description').style.display = 'none';
+            document.getElementById('difficulty-selector').style.display = 'none';
+            document.getElementById('start-button').style.display = 'none';
+            
+            // 重置游戏变量
+            score = 0;
+            lives = 3;
+            alienScore = 0;
+            aliensCaptured = 0;
+            gameSpeed = 5;
+            isGameStarted = false;
+            isGameOver = false;
+            isCountingDown = false;
+            obstacles.length = 0;
+            aliens.length = 0;
+            particles.length = 0;
+            
+            // 更新分数显示
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('aliens-captured').textContent = aliensCaptured;
+            
+            // 根据难度设置游戏速度
+            if (selectedDifficulty === 'easy') {
+                gameSpeed = 5;
+            } else if (selectedDifficulty === 'medium') {
+                gameSpeed = 7;
+            } else if (selectedDifficulty === 'hard') {
+                gameSpeed = 10;
+            }
+            
+            // 播放太空背景音效
+            const spaceAmbience = document.getElementById('spaceAmbience');
+            spaceAmbience.volume = 0.5;
+            spaceAmbience.play().catch(e => console.log('播放失败:', e));
+            
+            // 1秒后显示欢迎语并播放开场语
+            setTimeout(() => {
+                // 创建欢迎语元素
+                const welcomeElement = document.createElement('div');
+                welcomeElement.style.position = 'absolute';
+                welcomeElement.style.top = '50%';
+                welcomeElement.style.left = '50%';
+                welcomeElement.style.transform = 'translate(-50%, -50%)';
+                welcomeElement.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+                welcomeElement.style.color = '#FFFFFF';
+                welcomeElement.style.padding = '40px';
+                welcomeElement.style.borderRadius = '10px';
+                welcomeElement.style.fontSize = '36px';
+                welcomeElement.style.fontWeight = 'bold';
+                welcomeElement.style.zIndex = '100';
+                welcomeElement.style.animation = 'welcome 3s ease-out forwards';
+                welcomeElement.textContent = '欢迎来到太空之旅！';
+                
+                // 添加动画样式
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes welcome {
+                        0% {
+                            transform: translate(-50%, -50%) scale(0.5);
+                            opacity: 0;
+                        }
+                        50% {
+                            transform: translate(-50%, -50%) scale(1.1);
+                            opacity: 1;
+                        }
+                        100% {
+                            transform: translate(-50%, -50%) scale(1);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // 添加到游戏容器
+                document.getElementById('game-container').appendChild(welcomeElement);
+                
+                // 播放欢迎语音效
+                speak('欢迎来到太空之旅！');
+                
+                // 3秒后开始倒计时
+                setTimeout(() => {
+                    // 移除欢迎语元素
+                    if (welcomeElement.parentNode) {
+                        welcomeElement.parentNode.removeChild(welcomeElement);
+                    }
+                    if (style.parentNode) {
+                        style.parentNode.removeChild(style);
+                    }
+                    
+                    startCountdown();
+                }, 3000);
+            }, 1000);
+        }
+        
+        // 开始倒计时
+        function startCountdown() {
+            isCountingDown = true;
+            countdown = 3;
+            
+            // 检查是否是最高难度，如果是，显示前方高能预警
+            if (selectedDifficulty === 'hard') {
+                // 创建预警元素
+                const warningElement = document.createElement('div');
+                warningElement.style.position = 'absolute';
+                warningElement.style.top = '50%';
+                warningElement.style.left = '50%';
+                warningElement.style.transform = 'translate(-50%, -50%)';
+                warningElement.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
+                warningElement.style.color = '#FF0000';
+                warningElement.style.padding = '40px';
+                warningElement.style.borderRadius = '10px';
+                warningElement.style.fontSize = '48px';
+                warningElement.style.fontWeight = 'bold';
+                warningElement.style.zIndex = '100';
+                warningElement.style.animation = 'warning 2s ease-out forwards';
+                warningElement.textContent = '前方高能！';
+                
+                // 添加动画样式
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes warning {
+                        0% {
+                            transform: translate(-50%, -50%) scale(0.5);
+                            opacity: 0;
+                            color: #FF0000;
+                        }
+                        50% {
+                            transform: translate(-50%, -50%) scale(1.2);
+                            opacity: 1;
+                            color: #FF6600;
+                        }
+                        100% {
+                            transform: translate(-50%, -50%) scale(1);
+                            opacity: 0;
+                            color: #FF0000;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // 添加到游戏容器
+                document.getElementById('game-container').appendChild(warningElement);
+                
+                // 2秒后开始倒计时序列
+                setTimeout(() => {
+                    // 移除预警元素
+                    if (warningElement.parentNode) {
+                        warningElement.parentNode.removeChild(warningElement);
+                    }
+                    if (style.parentNode) {
+                        style.parentNode.removeChild(style);
+                    }
+                    
+                    // 开始倒计时序列
+                    startCountdownSequence();
+                }, 2000);
+            } else {
+                // 普通难度直接开始倒计时
+                startCountdownSequence();
+            }
+        }
+        
+        // 倒计时序列
+        function startCountdownSequence() {
+            let countdown = 3;
+            
+            // 倒计时函数
+            function updateCountdown() {
+                if (countdown > 0) {
+                    // 更新全局countdown变量，用于drawCountdown函数显示
+                    window.countdown = countdown;
+                    // 语音播报倒计时
+                    speak(countdown.toString());
+                    // 播放倒计时音效
+                    if (countdown === 3) {
+                        document.getElementById('countdown3').play().catch(e => console.log('播放失败:', e));
+                    } else if (countdown === 2) {
+                        document.getElementById('countdown2').play().catch(e => console.log('播放失败:', e));
+                    } else if (countdown === 1) {
+                        document.getElementById('countdown1').play().catch(e => console.log('播放失败:', e));
+                    }
+                    countdown--;
+                    setTimeout(updateCountdown, 1000);
+                } else {
+                    // 更新全局countdown变量为0，用于显示Go!
+                    window.countdown = 0;
+                    // 语音播报Go
+                    speak('Go!');
+                    // 播放Go音效
+                    document.getElementById('countdownGo').play().catch(e => console.log('播放失败:', e));
+                    
+                    // 播放发射音效
+                    const launchSound = document.getElementById('launchSound');
+                    launchSound.volume = 0.7;
+                    launchSound.play().catch(e => console.log('播放失败:', e));
+                    
+                    // 飞船向上移动效果
+                    let moveDistance = 0;
+                    const moveInterval = setInterval(() => {
+                        car.y -= 5;
+                        moveDistance += 5;
+                        if (moveDistance >= 100) {
+                            clearInterval(moveInterval);
+                            // 重置飞船位置
+                            car.y = canvas.height - 100;
+                        }
+                    }, 20);
+                    
+                    // 3秒后开始游戏
+                    setTimeout(() => {
+                        // 播放背景音乐
+                        const music = document.getElementById('backgroundMusic');
+                        music.volume = 0.3; // 设置音量为30%
+                        music.play().catch(error => {
+                            console.log('音乐播放失败:', error);
+                        });
+                        
+                        // 开始游戏
+                        isGameStarted = true;
+                        isCountingDown = false;
+                    }, 3000);
+                }
+            }
+            
+            // 开始倒计时
+            updateCountdown();
+        }
+        
+        // 绘制倒计时
+        function drawCountdown() {
+            if (!isCountingDown) return;
+            
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '120px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const displayCountdown = window.countdown !== undefined ? window.countdown : 3;
+            ctx.fillText(displayCountdown === 0 ? 'GO!' : displayCountdown, canvas.width / 2, canvas.height / 2);
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            score = 0;
+            alienScore = 0;
+            aliensCaptured = 0;
+            gameSpeed = 5;
+            isGameOver = false;
+            isGameStarted = false;
+            isCountingDown = false;
+            obstacles.length = 0;
+            aliens.length = 0;
+            particles.length = 0;
+            
+            // 重置飞船位置
+            car.x = canvas.width / 2 - 25;
+            car.y = canvas.height - 100;
+            
+            // 更新分数显示
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('aliens-captured').textContent = aliensCaptured;
+            
+            // 显示游戏开始界面
+            document.getElementById('game-title').style.display = 'block';
+            document.getElementById('game-description').style.display = 'block';
+            document.getElementById('difficulty-selector').style.display = 'block';
+            document.getElementById('start-button').style.display = 'block';
+            
+            // 移除游戏结束界面
+            const gameOverElement = document.getElementById('game-over');
+            if (gameOverElement) {
+                gameOverElement.parentNode.removeChild(gameOverElement);
+            }
+            
+            // 停止所有音频
+            document.getElementById('backgroundMusic').pause();
+            document.getElementById('backgroundMusic').currentTime = 0;
+            document.getElementById('spaceAmbience').pause();
+            document.getElementById('spaceAmbience').currentTime = 0;
+        }
+        
+        // 生成障碍物
+        function generateObstacle() {
+            const obstacleWidth = Math.random() * 100 + 50;
+            const obstacleX = Math.random() * (canvas.width - obstacleWidth);
+            obstacles.push({
+                x: obstacleX,
+                y: -100,
+                width: obstacleWidth,
+                height: 30,
+                speed: gameSpeed
+            });
+        }
+        
+        // 生成外星人
+        function generateAlien() {
+            const alienSize = 40;
+            const alienX = Math.random() * (canvas.width - alienSize);
+            aliens.push({
+                x: alienX,
+                y: -100,
+                width: alienSize,
+                height: alienSize,
+                speed: gameSpeed * 0.8,
+                captured: false
+            });
+        }
+        
+        // 生成粒子
+        function generateParticles(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    size: Math.random() * 5 + 2,
+                    speedX: (Math.random() - 0.5) * 10,
+                    speedY: (Math.random() - 0.5) * 10,
+                    color: color,
+                    life: 1
+                });
+            }
+        }
+        
+        // 更新游戏
+        function updateGame() {
+            if (!isGameStarted || isGameOver || isCountingDown) return;
+            
+            // 移动飞船
+            if (keys['ArrowUp'] && car.y > 0) {
+                car.y -= car.speed;
+            }
+            if (keys['ArrowDown'] && car.y < canvas.height - car.height) {
+                car.y += car.speed;
+            }
+            if (keys['ArrowLeft'] && car.x > 0) {
+                car.x -= car.speed;
+            }
+            if (keys['ArrowRight'] && car.x < canvas.width - car.width) {
+                car.x += car.speed;
+            }
+            
+            // 生成障碍物
+            if (Math.random() < 0.02) {
+                generateObstacle();
+            }
+            
+            // 生成外星人
+            if (Math.random() < 0.01) {
+                generateAlien();
+            }
+            
+            // 更新障碍物
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                obstacle.y += obstacle.speed;
+                
+                // 检查碰撞
+                if (
+                    car.x < obstacle.x + obstacle.width &&
+                    car.x + car.width > obstacle.x &&
+                    car.y < obstacle.y + obstacle.height &&
+                    car.y + car.height > obstacle.y
+                ) {
+                    // 碰撞检测
+                    lives--;
+                    document.getElementById('lives').textContent = lives;
+                    generateParticles(car.x + car.width / 2, car.y + car.height / 2, '#ff0000');
+                    obstacles.splice(i, 1);
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    }
+                }
+                
+                // 移除超出屏幕的障碍物
+                if (obstacle.y > canvas.height) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    document.getElementById('score').textContent = score;
+                }
+            }
+            
+            // 更新外星人
+            for (let i = aliens.length - 1; i >= 0; i--) {
+                const alien = aliens[i];
+                alien.y += alien.speed;
+                
+                // 检查碰撞
+                if (
+                    car.x < alien.x + alien.width &&
+                    car.x + car.width > alien.x &&
+                    car.y < alien.y + alien.height &&
+                    car.y + car.height > alien.y &&
+                    !alien.captured
+                ) {
+                    // 捕获外星人
+                    alien.captured = true;
+                    aliensCaptured++;
+                    alienScore += 10;
+                    document.getElementById('aliens-captured').textContent = aliensCaptured;
+                    document.getElementById('score').textContent = score + alienScore;
+                    generateParticles(alien.x + alien.width / 2, alien.y + alien.height / 2, '#00ff00');
+                    aliens.splice(i, 1);
+                }
+                
+                // 移除超出屏幕的外星人
+                if (alien.y > canvas.height) {
+                    aliens.splice(i, 1);
+                }
+            }
+            
+            // 更新粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+                particle.life -= 0.02;
+                
+                if (particle.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            // 增加游戏速度
+            if (score % 50 === 0 && score > 0) {
+                gameSpeed += 0.5;
+            }
+        }
+        
+        // 绘制游戏
+        function drawGame() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制太空背景
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0a0a23');
+            gradient.addColorStop(1, '#1a1a40');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制星星
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < 100; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 2;
+                ctx.fillRect(x, y, size, size);
+            }
+            
+            // 绘制飞船
+            ctx.fillStyle = '#00ffff';
+            ctx.fillRect(car.x, car.y, car.width, car.height);
+            
+            // 绘制飞船细节
+            ctx.fillStyle = '#0080ff';
+            ctx.fillRect(car.x + 10, car.y + 10, car.width - 20, car.height - 20);
+            
+            // 绘制飞船窗口
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(car.x + 15, car.y + 15, car.width - 30, 20);
+            
+            // 绘制障碍物
+            for (const obstacle of obstacles) {
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // 绘制障碍物细节
+                ctx.fillStyle = '#cc0000';
+                ctx.fillRect(obstacle.x + 5, obstacle.y + 5, obstacle.width - 10, obstacle.height - 10);
+            }
+            
+            // 绘制外星人
+            for (const alien of aliens) {
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(alien.x, alien.y, alien.width, alien.height);
+                
+                // 绘制外星人眼睛
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(alien.x + 10, alien.y + 10, 5, 5);
+                ctx.fillRect(alien.x + 25, alien.y + 10, 5, 5);
+                
+                // 绘制外星人嘴巴
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(alien.x + 15, alien.y + 25, 10, 5);
+            }
+            
+            // 绘制粒子
+            for (const particle of particles) {
+                ctx.fillStyle = particle.color;
+                ctx.globalAlpha = particle.life;
+                ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
+                ctx.globalAlpha = 1;
+            }
+            
+            // 绘制倒计时
+            drawCountdown();
+        }
+        
+        // 游戏结束
+        function gameOver() {
+            isGameOver = true;
+            isGameStarted = false;
+            
+            // 停止背景音乐
+            document.getElementById('backgroundMusic').pause();
+            document.getElementById('backgroundMusic').currentTime = 0;
+            
+            // 创建游戏结束界面
+            const gameOverElement = document.createElement('div');
+            gameOverElement.id = 'game-over';
+            gameOverElement.innerHTML = `
+                <h2>任务失败</h2>
+                <p>最终得分: ${score + alienScore}</p>
+                <p>捕获外星能量: ${aliensCaptured}</p>
+                <button id="restart-button">重新启动</button>
+            `;
+            document.getElementById('game-container').appendChild(gameOverElement);
+            
+            // 重新开始游戏
+            document.getElementById('restart-button').addEventListener('click', restartGame);
+        }
+        
+        // 游戏循环
+        function gameLoop() {
+            updateGame();
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 开始游戏循环
+        gameLoop();
+    </script>
+</body>
+</html>
